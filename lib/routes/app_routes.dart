@@ -1,0 +1,31 @@
+class AppRoutes {
+  static const String splash = '/';
+  static const String onboarding = '/onboarding';
+  static const String home = '/home';
+  static const String calculator = '/calculator';
+  static const String gpCalculator = '/gp-calculator';
+  static const String coinCalculator = '/coin-calculator';
+  static const String convertCoins = '/convert-coins';
+  static const String tipsTricks = '/tips-tricks';
+  static const String tipsTricksList = '/tips-tricks-list';
+  static const String tipsTricksDetail = '/tips-tricks-detail';
+  static const String beginnerGuide = '/beginner-guide';
+  static const String guideDetail = '/guide-detail';
+  static const String beginnerGuideTipsList = '/beginner_guide_tips_list';
+  static const String advancedGuideTipsList = '/advanced_guide_tips_list';
+  static const String tutorialGuideTipsList = '/tutorial_guide_tips_list';
+  static const String players = '/players';
+  static const String playerInformation = '/player-information';
+  static const String winScratch = '/win-scratch';
+  static const String spinWheel = '/spin-wheel';
+  static const String quiz = '/quiz';
+  static const String coinsQuiz = '/coins-quiz';
+  static const String gamePlayQuiz = '/game-play-quiz';
+  static const String playerQuiz = '/player-quiz';
+  static const String teams = '/teams';
+  static const String squadBuilder = '/squad-builder';
+  static const String selectPlayer = '/select-player';
+  static const String savedTeams = '/saved-teams';
+  static const String savedTeamDetail = '/saved-team-detail';
+  static const String setting = '/setting';
+}
