@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../ads/hybrid_native_ad_widget.dart';
 import '../../../controller/onboarding/onboarding_controller.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_font_sizes.dart';
@@ -12,12 +13,73 @@ import 'onboarding_ad_banner.dart';
 class PlayerInterestPage extends GetView<OnboardingController> {
   const PlayerInterestPage({super.key});
 
+  /// Full-width native ad after every 2 items (2-column grid → 1 row).
+  static const int _columns = 2;
+  static const int _itemsPerChunk = 2;
+
+  Widget _buildPlayerGrid() {
+    final players = controller.players;
+    final chunkCount = (players.length / _itemsPerChunk).ceil();
+
+    return CustomScrollView(
+      slivers: [
+        for (int chunk = 0; chunk < chunkCount; chunk++) ...[
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: _columns,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 12.h,
+                childAspectRatio: 0.75,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, indexInChunk) {
+                  final player =
+                      players[chunk * _itemsPerChunk + indexInChunk];
+                  final name = player['name']!;
+                  final image = player['image']!;
+
+                  return Obx(
+                    () {
+                      final isSelected = controller.isPlayerSelected(name);
+                      return _PlayerCard(
+                        name: name,
+                        imagePath: image,
+                        isSelected: isSelected,
+                        onTap: () => controller.togglePlayer(name),
+                      );
+                    },
+                  );
+                },
+                childCount: (chunk + 1) * _itemsPerChunk <= players.length
+                    ? _itemsPerChunk
+                    : players.length - chunk * _itemsPerChunk,
+              ),
+            ),
+          ),
+
+          // ── Hybrid native ad after every 2 items ──────────────────────
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+            sliver: const SliverToBoxAdapter(
+              child: HybridNativeAdWidget(
+                adKey: 'onboarding_player_interest',
+                smallHeight: 70,
+                height: 130,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Title ─────────────────────────────────────────────────────────
         Padding(
           padding: EdgeInsets.symmetric(vertical: 20.h),
           child: Center(
@@ -30,50 +92,15 @@ class PlayerInterestPage extends GetView<OnboardingController> {
             ),
           ),
         ),
-
-        // ── Ad Banner ─────────────────────────────────────────────────────
         const OnboardingAdBanner(),
 
         SizedBox(height: 12.h),
-
-        // ── Player Grid ───────────────────────────────────────────────────
-        Expanded(
-          child: GridView.builder(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 12.h,
-              childAspectRatio: 0.75,
-            ),
-            itemCount: controller.players.length,
-            itemBuilder: (context, index) {
-              final player = controller.players[index];
-              final name = player['name']!;
-              final image = player['image']!;
-
-              return Obx(
-                () {
-                  final isSelected = controller.isPlayerSelected(name);
-                  return _PlayerCard(
-                    name: name,
-                    imagePath: image,
-                    isSelected: isSelected,
-                    onTap: () => controller.togglePlayer(name),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-
+        Expanded(child: _buildPlayerGrid()),
         SizedBox(height: 8.h),
       ],
     );
   }
 }
-
-// ── Player Card ──────────────────────────────────────────────────────────────
 
 class _PlayerCard extends StatelessWidget {
   final String name;

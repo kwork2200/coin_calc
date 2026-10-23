@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
 import '../../controller/teams/saved_team_detail_controller.dart';
 import '../../models/formation_model.dart';
 import '../../models/player_model.dart';
@@ -24,49 +25,58 @@ class SavedTeamDetailScreen extends GetView<SavedTeamDetailController> {
   Widget build(BuildContext context) {
     final team = controller.team;
 
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DarkScreenHeader(title: team.name, isHeaderBar: true),
-              Spacing.height(AppDimensions.marginMedium),
-              GradientBorderCard(
-                borderRadius: 18,
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-                child: CommonText(
-                  text: team.formationName,
-                  fontSize: AppFontSizes.fontLarge,
-                  fontWeight: AppFontWeights.semiBold,
-                  color: AppColors.whiteColor,
-                  textAlign: TextAlign.center,
-                  softWrap: true,
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: team.name,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
                 ),
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              const AdBannerStrip(text: AppTexts.adBannerActivateCoin),
-              Spacing.height(AppDimensions.marginMedium),
-              _PitchCard(
-                formation: controller.formation,
-                playersBySpotId: controller.playersBySpotId,
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              const AdBannerStrip(text: AppTexts.adBannerRedeemText),
-              Spacing.height(AppDimensions.marginMedium),
-              CommonButton(
-                text: 'Delete Team',
-                onPressed: () => controller.deleteTeam(),
-                height: 52.h,
-                backgroundColor: Colors.redAccent,
-              ),
-              Spacing.height(AppDimensions.paddingXLarge40),
-            ],
+                Spacing.height(AppDimensions.marginMedium),
+                GradientBorderCard(
+                  borderRadius: 18,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 14.h,
+                  ),
+                  child: CommonText(
+                    text: team.formationName,
+                    fontSize: AppFontSizes.fontLarge,
+                    fontWeight: AppFontWeights.semiBold,
+                    color: AppColors.whiteColor,
+                    textAlign: TextAlign.center,
+                    softWrap: true,
+                  ),
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                const AdBannerStrip(text: AppTexts.adBannerActivateCoin),
+                Spacing.height(AppDimensions.marginMedium),
+                _PitchCard(
+                  formation: controller.formation,
+                  playersBySpotId: controller.playersBySpotId,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                const AdBannerStrip(text: AppTexts.adBannerRedeemText),
+                Spacing.height(AppDimensions.marginMedium),
+                CommonButton(
+                  text: 'Delete Team',
+                  onPressed: () => controller.deleteTeam(),
+                  height: 52.h,
+                  backgroundColor: Colors.redAccent,
+                ),
+                Spacing.height(AppDimensions.paddingXLarge40),
+              ],
+            ),
           ),
         ),
       ),
@@ -163,11 +173,7 @@ class _Spot extends StatelessWidget {
                         );
                       },
                     )
-                  : Icon(
-                      Icons.person,
-                      color: Colors.white,
-                      size: 26.sp,
-                    ),
+                  : Icon(Icons.person, color: Colors.white, size: 26.sp),
             ),
           ),
         ),

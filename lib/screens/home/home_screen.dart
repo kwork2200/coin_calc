@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
+import '../../ads/interstitial_ad_manager.dart';
 import '../../controller/home/home_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
@@ -21,16 +24,28 @@ class HomeScreen extends GetView<HomeController> {
 
   static const double _sectionGap = AppDimensions.marginSmall;
 
+  /// Show an interstitial ad first, then run the tap action.
+  Future<void> _handleTap(VoidCallback? action) async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
+    action?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffoldDark,
+      // ── Bottom Hybrid Banner Ad (fixed) ────────────────────────────────
+      bottomNavigationBar: const SafeArea(
+        top: false,
+        child: HybridBannerAdWidget(),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: AppDimensions.paddingMedium,
             vertical: AppDimensions.paddingSmall,
           ),
+          
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -43,73 +58,77 @@ class HomeScreen extends GetView<HomeController> {
                 onTopRedeemTap: controller.onFreeCoinsRedeemTap,
               ),
               Spacing.height(_sectionGap),
-              QuizPromoCardHorizontal(
-                title: AppTexts.quizForCoins,
-                description: AppTexts.quizForCoinsShort,
-                promoText: AppTexts.free5000Coins,
-                buttonText: AppTexts.clickNow,
-                onTap: controller.onQuizAdHorizontalTap,
-              ),
+          const HybridNativeAdWidget(
+            adKey: 'onboarding_player_style',
+            smallHeight: 100,
+            height: 130,
+          ),
               Spacing.height(_sectionGap),
               _buildGridRow(
                 leftLabel: AppTexts.beginnerGuide,
                 leftIcon: HomeMenuIcons.beginnerGuide(),
-                leftTap: controller.onBeginnerGuideTap,
+                leftTap: () => _handleTap(controller.onBeginnerGuideTap),
                 rightLabel: AppTexts.tipsTricks,
                 rightIcon: HomeMenuIcons.tipsTricks(),
-                rightTap: controller.onTipsTricksTap,
+                rightTap: () => _handleTap(controller.onTipsTricksTap),
               ),
               Spacing.height(_sectionGap),
-              AdBannerStrip(text: AppTexts.adBannerRedeemText),
+              HybridNativeAdWidget(
+                adKey: 'onboarding_player_style',
+                smallHeight: 70,
+                height: 130,
+              ),
               Spacing.height(_sectionGap),
               HomeListTileCard(
                 title: AppTexts.spinWheel,
                 leading: HomeMenuIcons.spinWheel(),
-                onTap: controller.onSpinWheelTap,
+                onTap: () => _handleTap(controller.onSpinWheelTap),
               ),
               Spacing.height(_sectionGap),
               _buildGridRow(
                 leftLabel: AppTexts.calculator,
                 leftIcon: HomeMenuIcons.calculator(),
-                leftTap: controller.onCalculatorTap,
+                leftTap: () => _handleTap(controller.onCalculatorTap),
                 rightLabel: AppTexts.players,
                 rightIcon: HomeMenuIcons.players(),
-                rightTap: controller.onPlayersTap,
+                rightTap: () => _handleTap(controller.onPlayersTap),
               ),
 
               // SS2 — middle
               Spacing.height(_sectionGap),
-              QuizPromoCard(
-                title: AppTexts.quizForCoins,
-                description: AppTexts.quizForCoinsDescAlt,
-                promoText: AppTexts.free1000Coins,
-                buttonText: AppTexts.clickNow,
-                onTap: controller.onQuizAdTap,
+              HybridNativeAdWidget(
+                adKey: 'onboarding_player_style',
+                smallHeight: 150,
+                height: 130,
               ),
               Spacing.height(_sectionGap),
               HomeListTileCard(
                 title: AppTexts.winScratch,
                 leading: HomeMenuIcons.scratchCard(),
-                onTap: controller.onWinScratchTap,
+                onTap: () => _handleTap(controller.onWinScratchTap),
               ),
               Spacing.height(_sectionGap),
               _buildGridRow(
                 leftLabel: AppTexts.teams,
                 leftIcon: HomeMenuIcons.teams(),
-                leftTap: controller.onTeamsTap,
+                leftTap: () => _handleTap(controller.onTeamsTap),
                 rightLabel: AppTexts.quiz,
                 rightIcon: HomeMenuIcons.quiz(),
-                rightTap: controller.onQuizTap,
+                rightTap: () => _handleTap(controller.onQuizTap),
               ),
 
               // SS3 — bottom
               Spacing.height(_sectionGap),
-              AdBannerStrip(text: AppTexts.adBannerText),
+              HybridNativeAdWidget(
+                adKey: 'onboarding_player_style',
+                smallHeight: 50,
+                height: 130,
+              ),
               Spacing.height(_sectionGap),
               HomeListTileCard(
                 title: AppTexts.settings,
                 leading: HomeMenuIcons.settings(),
-                onTap: controller.onSettingsTap,
+                onTap: () => _handleTap(controller.onSettingsTap),
               ),
               Spacing.height(AppDimensions.marginMedium),
             ],

@@ -16,7 +16,11 @@ import 'package:coin_calc/routes/tips_tricks_binding.dart';
 import 'package:coin_calc/routes/win_scratch_binding.dart';
 import 'package:coin_calc/screens/quiz/gameplay_quiz_screen.dart';
 import 'package:coin_calc/screens/quiz/player_quiz_screen.dart';
+import 'package:coin_calc/screens/settings/about_us_screen.dart';
+import 'package:coin_calc/screens/settings/contact_us_screen.dart';
+import 'package:coin_calc/screens/settings/privacy_policy_screen.dart';
 import 'package:coin_calc/screens/settings/settings_screen.dart';
+import 'package:coin_calc/screens/settings/terms_conditions_screen.dart';
 import 'package:get/get.dart';
 
 import '../controller/onboarding/onboarding_controller.dart';
@@ -190,6 +194,22 @@ class AppPages {
       name: AppRoutes.setting,
       page: () => const SettingsScreen(),
       binding: SettingsBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.privacyPolicy,
+      page: () => const PrivacyPolicyScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.aboutUs,
+      page: () => const AboutUsScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.contactUs,
+      page: () => const ContactUsScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.termsConditions,
+      page: () => const TermsConditionsScreen(),
     ),
     GetPage(
       name: AppRoutes.beginnerGuideTipsList,

@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/tips_tricks/tips_tricks_controller.dart';
 import '../../models/tips_tricks_item_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
 import '../../utils/app_texts.dart';
-import '../../widgets/components/ad_banner_strip.dart';
 import '../../widgets/components/dark_screen_header.dart';
 import '../../widgets/components/home_list_tile_card.dart';
-import '../../widgets/components/quiz_promo_card_horizontal.dart';
 import '../../widgets/components/spacing_widget.dart';
 
 class TipsTricksListScreen extends GetView<TipsTricksController> {
@@ -31,9 +32,10 @@ class TipsTricksListScreen extends GetView<TipsTricksController> {
   Widget build(BuildContext context) {
     final args = Get.arguments as Map;
     final String title = args['title'] as String;
-    final List<TipsTricksItemModel> items = (args['items'] as List).cast<TipsTricksItemModel>();
-    final String listPromoText = (args['listPromoText'] as String?) ?? AppTexts.free1000Coins;
-    final String detailPromoText = (args['detailPromoText'] as String?) ?? AppTexts.free5000Coins;
+    final List<TipsTricksItemModel> items = (args['items'] as List)
+        .cast<TipsTricksItemModel>();
+    final String detailPromoText =
+        (args['detailPromoText'] as String?) ?? AppTexts.free5000Coins;
 
     final tiles = <Widget>[];
     for (var i = 0; i < items.length; i++) {
@@ -46,47 +48,52 @@ class TipsTricksListScreen extends GetView<TipsTricksController> {
         ),
       );
 
-      if (i == 0) {
-        tiles.addAll([
-          Spacing.height(15),
-          const AdBannerStrip(text: AppTexts.adBannerActivateCoin),
-        ]);
-      }
+      final isLast = i == items.length - 1;
 
-      if (i == 3) {
-        tiles.addAll([
-          Spacing.height(15),
-          QuizPromoCardHorizontal(
-            title: AppTexts.quizForCoins,
-            description: AppTexts.quizForCoinsShort,
-            promoText: listPromoText,
-            buttonText: AppTexts.clickNow,
-            onTap: controller.onQuizAdTap,
+      // ── Hybrid native ad after every 2 items ─────────────────────────
+      if (!isLast && (i + 1) % 2 == 0) {
+        tiles.add(Spacing.height(15));
+        tiles.add(
+          const HybridNativeAdWidget(
+            adKey: 'tips_tricks_list',
+            smallHeight: 70,
+            height: 130,
           ),
-        ]);
+        );
       }
 
-      if (i != items.length - 1) {
+      if (!isLast) {
         tiles.add(Spacing.height(15));
       }
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DarkScreenHeader(title: title, isHeaderBar: true),
-              Spacing.height(AppDimensions.paddingXMedium),
-              ...tiles,
-              Spacing.height(AppDimensions.marginMedium),
-            ],
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        // ── Bottom Hybrid Banner Ad (fixed) ────────────────────────────────
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HybridBannerAdWidget(),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: title,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.paddingXMedium),
+                ...tiles,
+                Spacing.height(AppDimensions.marginMedium),
+              ],
+            ),
           ),
         ),
       ),

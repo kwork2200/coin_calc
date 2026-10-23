@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/quiz/coins_quiz_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
@@ -9,7 +12,6 @@ import '../../utils/app_font_sizes.dart';
 import '../../utils/app_font_weights.dart';
 import '../../utils/app_texts.dart';
 import '../../widgets/common_text.dart';
-import '../../widgets/components/ad_banner_strip.dart';
 import '../../widgets/components/dark_screen_header.dart';
 import '../../widgets/components/gradient_border_card.dart';
 import '../../widgets/components/spacing_widget.dart';
@@ -19,85 +21,107 @@ class CoinsQuizScreen extends GetView<CoinsQuizController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Obx(() {
-            final q = controller.currentQuestion;
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        // ── Bottom Hybrid Banner Ad (fixed) ────────────────────────────────
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HybridBannerAdWidget(),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Obx(() {
+              final q = controller.currentQuestion;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const DarkScreenHeader(title: AppTexts.coinsQuiz, isHeaderBar: true),
-                Spacing.height(AppDimensions.marginMedium),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    GradientBorderCard(
-                      isHeaderBar: true,
-                      borderRadius: 12,
-                      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.monetization_on, color: AppColors.coinYellow, size: 20.sp),
-                          SizedBox(width: 10.w),
-                          CommonText(
-                            text: '${controller.coins.value}',
-                            fontSize: AppFontSizes.fontLarge,
-                            fontWeight: AppFontWeights.semiBold,
-                            color: AppColors.whiteColor,
-                          ),
-                        ],
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DarkScreenHeader(
+                    title: AppTexts.coinsQuiz,
+                    isHeaderBar: true,
+                    onBack: () => handleBackWithAd(context),
+                  ),
+                  Spacing.height(AppDimensions.marginMedium),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GradientBorderCard(
+                        isHeaderBar: true,
+                        borderRadius: 12,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 18.w,
+                          vertical: 12.h,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.monetization_on,
+                              color: AppColors.coinYellow,
+                              size: 20.sp,
+                            ),
+                            SizedBox(width: 10.w),
+                            CommonText(
+                              text: '${controller.coins.value}',
+                              fontSize: AppFontSizes.fontLarge,
+                              fontWeight: AppFontWeights.semiBold,
+                              color: AppColors.whiteColor,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Spacing.height(AppDimensions.marginMedium),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w),
+                    child: Text(
+                      q.question,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.cyanAccent,
+                        fontSize: 24.sp,
+                        height: 1.25,
+                        fontWeight: AppFontWeights.semiBold,
                       ),
                     ),
-                  ],
-                ),
-                Spacing.height(AppDimensions.marginMedium),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w),
-                  child: Text(
-                    q.question,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.cyanAccent,
-                      fontSize: 24.sp,
-                      height: 1.25,
-                      fontWeight: AppFontWeights.semiBold,
-                    ),
                   ),
-                ),
-                Spacing.height(AppDimensions.marginMedium),
-                ...List.generate(q.options.length, (i) {
-                  final label = String.fromCharCode(65 + i);
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 14.h),
-                    child: _OptionTile(
-                      label: label,
-                      text: q.options[i],
-                      isCorrect: i == q.correctIndex,
-                      isSelected: controller.selectedIndex.value == i,
-                      isRevealed: controller.selectedIndex.value != -1,
-                      onTap: () => controller.onOptionTap(i),
-                    ),
-                  );
-                }),
-                Spacing.height(AppDimensions.marginMedium),
-                const AdBannerStrip(text: AppTexts.adBannerText),
-                Spacing.height(AppDimensions.marginMedium),
-                _TimerBar(
-                  secondsLeft: controller.secondsLeft.value,
-                  progress: controller.progress,
-                ),
-                Spacing.height(AppDimensions.paddingXLarge40),
-              ],
-            );
-          }),
+                  Spacing.height(AppDimensions.marginMedium),
+                  ...List.generate(q.options.length, (i) {
+                    final label = String.fromCharCode(65 + i);
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 14.h),
+                      child: _OptionTile(
+                        label: label,
+                        text: q.options[i],
+                        isCorrect: i == q.correctIndex,
+                        isSelected: controller.selectedIndex.value == i,
+                        isRevealed: controller.selectedIndex.value != -1,
+                        onTap: () => controller.onOptionTap(i),
+                      ),
+                    );
+                  }),
+                  Spacing.height(AppDimensions.marginMedium),
+                  HybridNativeAdWidget(
+                    adKey: 'onboarding',
+                    smallHeight: 70,
+                    height: 130,
+                  ),
+                  Spacing.height(AppDimensions.marginMedium),
+                  _TimerBar(
+                    secondsLeft: controller.secondsLeft.value,
+                    progress: controller.progress,
+                  ),
+                  Spacing.height(AppDimensions.paddingXLarge40),
+                ],
+              );
+            }),
+          ),
         ),
       ),
     );
@@ -184,7 +208,9 @@ class _TimerBar extends StatelessWidget {
               value: progress,
               minHeight: 8.h,
               backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.purpleAccent),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.purpleAccent,
+              ),
             ),
           ),
         ),
@@ -205,4 +231,3 @@ class _TimerBar extends StatelessWidget {
     );
   }
 }
-

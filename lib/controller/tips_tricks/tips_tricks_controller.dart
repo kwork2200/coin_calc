@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../ads/interstitial_ad_manager.dart';
 import '../../models/tips_tricks_item_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/remote_config_service.dart';
@@ -73,7 +74,8 @@ class TipsTricksController extends GetxController {
   final List<TipsTricksItemModel> attackingTips = const [
     TipsTricksItemModel(
       title: 'Use Through Pass Wisely',
-      description: 'Use through passes only when there is clear space behind the defense.',
+      description:
+          'Use through passes only when there is clear space behind the defense.',
       howToUse: [
         'Wait for the forward to start the run',
         'Aim into open space, not directly to feet',
@@ -82,7 +84,8 @@ class TipsTricksController extends GetxController {
     ),
     TipsTricksItemModel(
       title: 'Finish Inside Box',
-      description: 'Shots inside the penalty box have a much higher chance to score.',
+      description:
+          'Shots inside the penalty box have a much higher chance to score.',
       howToUse: [
         'Take one extra touch to stabilize',
         'Aim far post for open angles',
@@ -91,7 +94,8 @@ class TipsTricksController extends GetxController {
     ),
     TipsTricksItemModel(
       title: 'Use Wide Play',
-      description: 'Using wings stretches defense and creates space in the middle.',
+      description:
+          'Using wings stretches defense and creates space in the middle.',
       howToUse: [
         'Switch play from left to right',
         'Cut back passes from the byline',
@@ -103,7 +107,8 @@ class TipsTricksController extends GetxController {
   final List<TipsTricksItemModel> defendingTips = const [
     TipsTricksItemModel(
       title: 'Stay Compact',
-      description: 'Keep your defense compact to block passing lanes and reduce gaps.',
+      description:
+          'Keep your defense compact to block passing lanes and reduce gaps.',
       howToUse: [
         'Don’t pull center-backs out',
         'Use midfielders to press first',
@@ -112,7 +117,8 @@ class TipsTricksController extends GetxController {
     ),
     TipsTricksItemModel(
       title: 'Use Match-up',
-      description: 'Match-up helps you block shots and passes without over-committing.',
+      description:
+          'Match-up helps you block shots and passes without over-committing.',
       howToUse: [
         'Hold match-up to face attacker',
         'Delay and wait for mistake',
@@ -133,7 +139,8 @@ class TipsTricksController extends GetxController {
   final List<TipsTricksItemModel> skillsDribbling = const [
     TipsTricksItemModel(
       title: 'Use Simple Dribble',
-      description: 'Simple dribbles are safer than flashy skills in tight spaces.',
+      description:
+          'Simple dribbles are safer than flashy skills in tight spaces.',
       howToUse: [
         'Change direction to create angle',
         'Use small touches near defenders',
@@ -142,7 +149,8 @@ class TipsTricksController extends GetxController {
     ),
     TipsTricksItemModel(
       title: 'Control Speed',
-      description: 'Speed control helps you keep the ball and avoid losing possession.',
+      description:
+          'Speed control helps you keep the ball and avoid losing possession.',
       howToUse: [
         'Don’t sprint constantly',
         'Slow down near defenders',
@@ -163,7 +171,8 @@ class TipsTricksController extends GetxController {
   final List<TipsTricksItemModel> advancedTricks = const [
     TipsTricksItemModel(
       title: 'Manual Player Switching',
-      description: 'Manual switching gives better control in defense and transitions.',
+      description:
+          'Manual switching gives better control in defense and transitions.',
       howToUse: [
         'Switch early to cover runs',
         'Use right stick if available',
@@ -172,7 +181,8 @@ class TipsTricksController extends GetxController {
     ),
     TipsTricksItemModel(
       title: 'Use Quick Counter',
-      description: 'Quick counters are effective after winning the ball in midfield.',
+      description:
+          'Quick counters are effective after winning the ball in midfield.',
       howToUse: [
         'Pass forward immediately',
         'Attack the open side',
@@ -181,7 +191,8 @@ class TipsTricksController extends GetxController {
     ),
     TipsTricksItemModel(
       title: 'Tactical Adjustments',
-      description: 'Change tactics based on opponent playstyle to win more games.',
+      description:
+          'Change tactics based on opponent playstyle to win more games.',
       howToUse: [
         'Lower defensive line vs fast forwards',
         'Use wide attack vs narrow defense',
@@ -190,8 +201,8 @@ class TipsTricksController extends GetxController {
     ),
   ];
 
-  void onBeginnerTipsTap() {
-
+  Future<void> onBeginnerTipsTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.tipsTricksList,
@@ -204,7 +215,8 @@ class TipsTricksController extends GetxController {
     );
   }
 
-  void onAttackingTipsTap() {
+  Future<void> onAttackingTipsTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.tipsTricksList,
@@ -217,7 +229,8 @@ class TipsTricksController extends GetxController {
     );
   }
 
-  void onDefendingTipsTap() {
+  Future<void> onDefendingTipsTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.tipsTricksList,
@@ -230,7 +243,8 @@ class TipsTricksController extends GetxController {
     );
   }
 
-  void onSkillsDribblingTap() {
+  Future<void> onSkillsDribblingTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.tipsTricksList,
@@ -243,7 +257,8 @@ class TipsTricksController extends GetxController {
     );
   }
 
-  void onAdvancedTricksTap() {
+  Future<void> onAdvancedTricksTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.tipsTricksList,
@@ -256,15 +271,16 @@ class TipsTricksController extends GetxController {
     );
   }
 
-  void onTipTap(TipsTricksItemModel item, String categoryTitle, String promoText) {
+  Future<void> onTipTap(
+    TipsTricksItemModel item,
+    String categoryTitle,
+    String promoText,
+  ) async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.tipsTricksDetail,
-      arguments: {
-        'title': categoryTitle,
-        'item': item,
-        'promoText': promoText,
-      },
+      arguments: {'title': categoryTitle, 'item': item, 'promoText': promoText},
     );
   }
 
@@ -272,13 +288,14 @@ class TipsTricksController extends GetxController {
     openRemoteUrl();
     Get.toNamed(AppRoutes.quiz);
   }
+
   Future<void> openRemoteUrl() async {
-    final url = RemoteConfigService().appUrl;
+    final url = RemoteConfigService.instance.appUrl;
 
     final uri = Uri.parse(url);
 
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    // if (await canLaunchUrl(uri)) {
+    //   await launchUrl(uri, mode: LaunchMode.externalApplication);
+    // }
   }
 }

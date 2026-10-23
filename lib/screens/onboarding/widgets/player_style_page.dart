@@ -2,14 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../ads/hybrid_native_ad_widget.dart';
 import '../../../controller/onboarding/onboarding_controller.dart';
 import 'onboarding_ad_banner.dart';
 
 class PlayerStylePage extends GetView<OnboardingController> {
   const PlayerStylePage({super.key});
 
+  /// Insert one hybrid native ad after every 2 items.
+  static const int _adEveryItems = 2;
+  static const int _itemsPerGroup = _adEveryItems + 1;
+
+  int get _adCount => controller.playerStyles.length ~/ _adEveryItems;
+
+  bool _isAdSlot(int index) =>
+      (index + 1) % _itemsPerGroup == 0 &&
+      (index ~/ _itemsPerGroup) < _adCount;
+
+  int _itemIndex(int index) => index - (index ~/ _itemsPerGroup);
+
   @override
   Widget build(BuildContext context) {
+    final totalCount = controller.playerStyles.length + _adCount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,24 +48,38 @@ class PlayerStylePage extends GetView<OnboardingController> {
 
         SizedBox(height: 12.h),
 
-        // ── Style List ────────────────────────────────────────────────────
+        // ── Style List (with native ads) ──────────────────────────────────
         Expanded(
-          child: ListView.separated(
+          child: ListView.builder(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
-            itemCount: controller.playerStyles.length,
-            separatorBuilder: (_, __) => SizedBox(height: 12.h),
+            itemCount: totalCount,
             itemBuilder: (context, index) {
-              final style = controller.playerStyles[index];
+              // ── Hybrid native ad slot ──────────────────────────────────
+              if (_isAdSlot(index)) {
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 12.h),
+                  child: const HybridNativeAdWidget(
+                    adKey: 'onboarding_player_style',
+                    smallHeight: 70,
+                    height: 130,
+                  ),
+                );
+              }
 
-              return Obx(
-                () {
-                  final isSelected = controller.selectedStyle.value == style;
-                  return _StyleTile(
-                    label: style,
-                    isSelected: isSelected,
-                    onTap: () => controller.selectStyle(style),
-                  );
-                },
+              final style = controller.playerStyles[_itemIndex(index)];
+
+              return Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: Obx(
+                  () {
+                    final isSelected = controller.selectedStyle.value == style;
+                    return _StyleTile(
+                      label: style,
+                      isSelected: isSelected,
+                      onTap: () => controller.selectStyle(style),
+                    );
+                  },
+                ),
               );
             },
           ),

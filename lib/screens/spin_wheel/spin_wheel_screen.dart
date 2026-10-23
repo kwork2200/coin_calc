@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/spin_wheel/spin_wheel_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
@@ -13,7 +16,6 @@ import '../../utils/app_texts.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/components/dark_screen_header.dart';
 import '../../widgets/components/gradient_border_card.dart';
-import '../../widgets/components/quiz_promo_card_horizontal.dart';
 import '../../widgets/components/spacing_widget.dart';
 
 class SpinWheelScreen extends GetView<SpinWheelController> {
@@ -21,74 +23,83 @@ class SpinWheelScreen extends GetView<SpinWheelController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(title: AppTexts.spinWheel, isHeaderBar: true),
-              Spacing.height(AppDimensions.paddingLarge),
-              Align(
-                alignment: Alignment.center,
-                child: GradientBorderCard(
-                  borderRadius: 14,
-                  padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
-                  onTap: () => Get.dialog(
-                    const _RedeemCodesDialog(),
-                    barrierColor: Colors.transparent,
-                  ),
-                  child: Obx(
-                    () => Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.monetization_on,
-                          color: AppColors.coinYellow,
-                          size: 28.sp,
-                        ),
-                        SizedBox(width: 12.w),
-                        CommonText(
-                          text: controller.coins.value.toString(),
-                          fontSize: AppFontSizes.fontXLarge26,
-                          fontWeight: AppFontWeights.bold,
-                          color: AppColors.whiteColor,
-                          softWrap: true,
-                        ),
-                      ],
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HybridBannerAdWidget(),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: AppTexts.spinWheel,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.paddingLarge),
+                Align(
+                  alignment: Alignment.center,
+                  child: GradientBorderCard(
+                    borderRadius: 14,
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
+                    onTap: () => Get.dialog(
+                      const _RedeemCodesDialog(),
+                      barrierColor: Colors.transparent,
+                    ),
+                    child: Obx(
+                      () => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.monetization_on,
+                            color: AppColors.coinYellow,
+                            size: 28.sp,
+                          ),
+                          SizedBox(width: 12.w),
+                          CommonText(
+                            text: controller.coins.value.toString(),
+                            fontSize: AppFontSizes.fontXLarge26,
+                            fontWeight: AppFontWeights.bold,
+                            color: AppColors.whiteColor,
+                            softWrap: true,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Spacing.height(AppDimensions.paddingLarge),
-              Expanded(
-                child: Center(
-                  child: _SpinWheel(segments: controller.segments),
+                Spacing.height(AppDimensions.paddingLarge),
+                Expanded(
+                  child: Center(
+                    child: _SpinWheel(segments: controller.segments),
+                  ),
                 ),
-              ),
-              QuizPromoCardHorizontal(
-                title: AppTexts.quizForCoins,
-                description: AppTexts.quizForCoinsShort,
-                promoText: AppTexts.free2000Coins,
-                buttonText: AppTexts.clickNow,
-                onTap: () {},
-              ),
-              Spacing.height(AppDimensions.paddingMedium),
-              Obx(
-                () => _GradientActionButton(
-                  text: controller.actionButtonText,
-                  onTap: controller.isSpinning.value || !controller.canSpin
-                      ? null
-                      : controller.onSpinNowTap,
+                HybridNativeAdWidget(
+                  adKey: 'onboarding_player_style',
+                  smallHeight: 100,
+                  height: 130,
                 ),
-              ),
-              Spacing.height(AppDimensions.marginSmall),
-            ],
+                Spacing.height(AppDimensions.paddingMedium),
+                Obx(
+                  () => _GradientActionButton(
+                    text: controller.actionButtonText,
+                    onTap: controller.isSpinning.value || !controller.canSpin
+                        ? null
+                        : controller.onSpinNowTap,
+                  ),
+                ),
+                Spacing.height(AppDimensions.marginSmall),
+              ],
+            ),
           ),
         ),
       ),

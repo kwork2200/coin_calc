@@ -28,4 +28,8 @@ class AppRoutes {
   static const String savedTeams = '/saved-teams';
   static const String savedTeamDetail = '/saved-team-detail';
   static const String setting = '/setting';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String aboutUs = '/about-us';
+  static const String contactUs = '/contact-us';
+  static const String termsConditions = '/terms-conditions';
 }

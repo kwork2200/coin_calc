@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../ads/interstitial_ad_manager.dart';
 import '../../models/guide_item_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/remote_config_service.dart';
@@ -73,11 +74,7 @@ class BeginnerGuideController extends GetxController {
     GuideItemModel(
       title: 'Advanced Dribbling Techniques',
       content: 'Use dribbling to beat defenders.',
-      steps: [
-        'Change direction',
-        'Use skill moves',
-        'Control speed',
-      ],
+      steps: ['Change direction', 'Use skill moves', 'Control speed'],
       proTip: 'Practice regularly',
     ),
     GuideItemModel(
@@ -136,11 +133,7 @@ class BeginnerGuideController extends GetxController {
     GuideItemModel(
       title: 'How to Play Online Matches',
       content: 'Play against real players online.',
-      steps: [
-        'Use stable internet',
-        'Select mode',
-        'Start match',
-      ],
+      steps: ['Use stable internet', 'Select mode', 'Start match'],
       proTip: 'Avoid lag',
     ),
     GuideItemModel(
@@ -194,27 +187,30 @@ class BeginnerGuideController extends GetxController {
       proTip: 'Save one defensive and one attacking setup',
     ),
   ];
-  void onBeginnerGuideItemTap() {
+  Future<void> onBeginnerGuideItemTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(AppRoutes.beginnerGuideTipsList);
   }
-  void onAdvancedGuideTap() {
+
+  Future<void> onAdvancedGuideTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(AppRoutes.advancedGuideTipsList);
   }
 
-  void onTutorialGuideTap() {  openRemoteUrl();
+  Future<void> onTutorialGuideTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
+    openRemoteUrl();
     Get.toNamed(AppRoutes.tutorialGuideTipsList);
   }
 
-  void onGuideItemTap(GuideItemModel item, String promoText) {
+  Future<void> onGuideItemTap(GuideItemModel item, String promoText) async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     Get.toNamed(
       AppRoutes.guideDetail,
-      arguments: {
-        'item': item,
-        'promoText': promoText,
-      },
+      arguments: {'item': item, 'promoText': promoText},
     );
   }
 
@@ -223,12 +219,12 @@ class BeginnerGuideController extends GetxController {
   }
 
   Future<void> openRemoteUrl() async {
-    final url = RemoteConfigService().appUrl;
+    final url = RemoteConfigService.instance.appUrl;
 
-    final uri = Uri.parse(url);
-
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    //   final uri = Uri.parse(url);
+    //
+    //   if (await canLaunchUrl(uri)) {
+    //     await launchUrl(uri, mode: LaunchMode.externalApplication);
+    //   }
   }
 }

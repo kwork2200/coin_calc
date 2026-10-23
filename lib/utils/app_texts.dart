@@ -1,5 +1,5 @@
 class AppTexts {
-  static const String appName = "BOLT.EARTH";
+  static const String appName = "Coin Calc";
   static const String phoneNumberHint = "";
   static const String emailIdHint = "";
 
@@ -44,9 +44,16 @@ class AppTexts {
   static const String coinsQuiz = "Coins Quiz";
   static const String playerQuiz = "Player Quiz";
   static const String settings = "Settings";
-  static const String shareApp = "shareApp";
-  static const String sendFeedback = "sendFeedback";
-  static const String privacyPolicy = "privacyPolicy";
+  static const String shareApp = "Share App";
+  static const String sendFeedback = "Send Feedback";
+  static const String privacyPolicy = "Privacy Policy";
+  static const String aboutUs = "About Us";
+  static const String contactUs = "Contact Us";
+  static const String termsConditions = "Terms & Conditions";
+
+  /// SUPPORT CONTACT
+  static const String supportEmail = "vaghasiyasanket36@gmail.com";
+  static const String supportPhone = "+91 97260 30303";
   static const String adBannerText =
       "Complete Quiz and Get 500000+ Coin.";
   static const String adBannerRedeemText =

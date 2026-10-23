@@ -20,11 +20,11 @@ class AdBannerStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        final url = RemoteConfigService().appUrl;
+        final url = RemoteConfigService.instance.appUrl;
         final uri = Uri.parse(url);
-        if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }
+        // if (await canLaunchUrl(uri)) {
+        // await launchUrl(uri, mode: LaunchMode.externalApplication);
+        // }
       },
       child: Container(
         height: 40.h,

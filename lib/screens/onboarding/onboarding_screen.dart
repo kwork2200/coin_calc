@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/interstitial_ad_manager.dart';
 import '../../controller/onboarding/onboarding_controller.dart';
 import 'widgets/player_country_page.dart';
 import 'widgets/player_interest_page.dart';
@@ -10,37 +13,46 @@ import 'widgets/player_style_page.dart';
 class OnboardingScreen extends GetView<OnboardingController> {
   const OnboardingScreen({super.key});
 
+  /// Show an interstitial ad (if available) before moving to the next page.
+  Future<void> _handleNext() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
+    controller.next();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E1A),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ── PageView (fills remaining space) ──────────────────────────
-            Expanded(
-              child: PageView(
-                controller: controller.pageController,
-                physics: const NeverScrollableScrollPhysics(),
-                children: const [
-                  PlayerStylePage(),
-                  PlayerInterestPage(),
-                  PlayerCountryPage(),
-                ],
-              ),
-            ),
-
-            // ── Next button ───────────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-              child: Obx(
-                    () => _NextButton(
-                  enabled: controller.canProceed,
-                  onTap: controller.next,
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0A0E1A),
+        body: SafeArea(
+          child: Column(
+            children: [
+              // ── PageView (fills remaining space) ──────────────────────────
+              Expanded(
+                child: PageView(
+                  controller: controller.pageController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: const [
+                    PlayerStylePage(),
+                    PlayerInterestPage(),
+                    PlayerCountryPage(),
+                  ],
                 ),
               ),
-            ),
-          ],
+
+              // ── Next button ───────────────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                child: Obx(
+                      () => _NextButton(
+                    enabled: controller.canProceed,
+                    onTap: _handleNext,
+                  ),
+                ),
+              ),
+              const HybridBannerAdWidget(),
+            ],
+          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
 import '../../controller/teams/select_player_controller.dart';
 import '../../models/player_model.dart';
 import '../../utils/app_colors.dart';
@@ -19,60 +20,63 @@ class SelectPlayerScreen extends GetView<SelectPlayerController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(
-                title: AppTexts.selectPlayer,
-                isHeaderBar: true,
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              GradientBorderCard(
-                borderRadius: 18,
-                padding: EdgeInsets.zero,
-                child: SearchTextField(
-                  hintText: AppTexts.selectPlayerHint,
-                  onChanged: controller.onSearchChanged,
-                  hintColor: Colors.white38,
-                  iconColor: Colors.white38,
-                  textColor: Colors.white,
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: AppTexts.selectPlayer,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
                 ),
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              const AdBannerStrip(text: AppTexts.adBannerText),
-              Spacing.height(AppDimensions.marginMedium),
-              Obx(() {
-                final players = controller.filteredPlayers;
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12.h,
-                    crossAxisSpacing: 12.w,
-                    childAspectRatio: 0.75,
+                Spacing.height(AppDimensions.marginMedium),
+                GradientBorderCard(
+                  borderRadius: 18,
+                  padding: EdgeInsets.zero,
+                  child: SearchTextField(
+                    hintText: AppTexts.selectPlayerHint,
+                    onChanged: controller.onSearchChanged,
+                    hintColor: Colors.white38,
+                    iconColor: Colors.white38,
+                    textColor: Colors.white,
                   ),
-                  itemCount: players.length,
-                  itemBuilder: (context, index) {
-                    final p = players[index];
-                    return _SelectableCard(
-                      player: p,
-                      isSelected: controller.selectedName.value == p.name,
-                      onTap: () => controller.onPlayerTap(p),
-                    );
-                  },
-                );
-              }),
-              Spacing.height(AppDimensions.paddingXLarge40),
-            ],
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                const AdBannerStrip(text: AppTexts.adBannerText),
+                Spacing.height(AppDimensions.marginMedium),
+                Obx(() {
+                  final players = controller.filteredPlayers;
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12.h,
+                      crossAxisSpacing: 12.w,
+                      childAspectRatio: 0.75,
+                    ),
+                    itemCount: players.length,
+                    itemBuilder: (context, index) {
+                      final p = players[index];
+                      return _SelectableCard(
+                        player: p,
+                        isSelected: controller.selectedName.value == p.name,
+                        onTap: () => controller.onPlayerTap(p),
+                      );
+                    },
+                  );
+                }),
+                Spacing.height(AppDimensions.paddingXLarge40),
+              ],
+            ),
           ),
         ),
       ),
@@ -95,7 +99,9 @@ class _SelectableCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Positioned.fill(child: PlayerCard(player: player, onTap: onTap)),
+        Positioned.fill(
+          child: PlayerCard(player: player, onTap: onTap),
+        ),
         Positioned(
           top: 10.h,
           right: 10.w,

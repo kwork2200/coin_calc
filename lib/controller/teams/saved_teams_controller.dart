@@ -22,13 +22,13 @@ class SavedTeamsController extends GetxController {
   }
 
   void onOpenTeam(SavedTeamModel team) async {
-    final url = RemoteConfigService().appUrl;
+    final url = RemoteConfigService.instance.appUrl;
 
     final uri = Uri.parse(url);
 
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    // if (await canLaunchUrl(uri)) {
+    //   await launchUrl(uri, mode: LaunchMode.externalApplication);
+    // }
     await Get.toNamed(AppRoutes.savedTeamDetail, arguments: team);
     _reload();
   }

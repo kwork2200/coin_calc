@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/calculator/calculator_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
@@ -21,69 +23,73 @@ class CalculatorScreen extends GetView<CalculatorController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(title: AppTexts.calculator,isHeaderBar: true),
-              Spacing.height(AppDimensions.marginMedium),
-              AdBannerStrip(text: AppTexts.adBannerText),
-              Spacing.height(_gap),
-              AdBannerStrip(text: AppTexts.adBannerActivatePlayer),
-              Spacing.height(_gap),
-              AdBannerStrip(text: AppTexts.adBannerRedeemText),
-              Spacing.height(AppDimensions.marginMedium),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: CalculatorMenuTile(
-                      label: AppTexts.gpCalculator,
-                      icon: CalculatorMenuIcons.gpCalculator(),
-                      onTap: controller.onGpCalculatorTap,
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: AppTexts.calculator,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding_player_style',
+                  smallHeight: 70,
+                  height: 130,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: CalculatorMenuTile(
+                        label: AppTexts.gpCalculator,
+                        icon: CalculatorMenuIcons.gpCalculator(),
+                        onTap: controller.onGpCalculatorTap,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: CalculatorMenuTile(
-                      label: AppTexts.coinCalculator,
-                      icon: CalculatorMenuIcons.coinCalculator(),
-                      onTap: controller.onCoinCalculatorTap,
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: CalculatorMenuTile(
+                        label: AppTexts.coinCalculator,
+                        icon: CalculatorMenuIcons.coinCalculator(),
+                        onTap: controller.onCoinCalculatorTap,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              Spacing.height(_gap),
-              Row(
-                children: [
-                  Expanded(
-                    child: CalculatorMenuTile(
-                      label: AppTexts.convertCoins,
-                      icon: CalculatorMenuIcons.convertCoins(),
-                      onTap: controller.onConvertCoinsTap,
+                  ],
+                ),
+                Spacing.height(_gap),
+                Row(
+                  children: [
+                    Expanded(
+                      child: CalculatorMenuTile(
+                        label: AppTexts.convertCoins,
+                        icon: CalculatorMenuIcons.convertCoins(),
+                        onTap: controller.onConvertCoinsTap,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 12.w),
-                  const Expanded(child: SizedBox()),
-                ],
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              QuizPromoCardHorizontal(
-                title: AppTexts.quizForCoins,
-                description: AppTexts.quizForCoinsShort,
-                promoText: AppTexts.free1000Coins,
-                buttonText: AppTexts.clickNow,
-                onTap: controller.onQuizAdTap,
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-            ],
+                    SizedBox(width: 12.w),
+                    const Expanded(child: SizedBox()),
+                  ],
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding_player_style',
+                  smallHeight: 130,
+                  height: 130,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+              ],
+            ),
           ),
         ),
       ),

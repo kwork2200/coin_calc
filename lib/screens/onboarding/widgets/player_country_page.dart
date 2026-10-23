@@ -2,18 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../ads/hybrid_native_ad_widget.dart';
 import '../../../controller/onboarding/onboarding_controller.dart';
 import 'onboarding_ad_banner.dart';
 
 class PlayerCountryPage extends GetView<OnboardingController> {
   const PlayerCountryPage({super.key});
 
+  /// Insert one hybrid native ad after every 2 items.
+  static const int _adEveryItems = 2;
+  static const int _itemsPerGroup = _adEveryItems + 1;
+
+  int get _adCount => controller.countries.length ~/ _adEveryItems;
+
+  bool _isAdSlot(int index) =>
+      (index + 1) % _itemsPerGroup == 0 &&
+      (index ~/ _itemsPerGroup) < _adCount;
+
+  int _itemIndex(int index) => index - (index ~/ _itemsPerGroup);
+
   @override
   Widget build(BuildContext context) {
+    final totalCount = controller.countries.length + _adCount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Title ─────────────────────────────────────────────────────────
         Padding(
           padding: EdgeInsets.symmetric(vertical: 20.h),
           child: Center(
@@ -28,46 +42,54 @@ class PlayerCountryPage extends GetView<OnboardingController> {
           ),
         ),
 
-        // ── Ad Banner ─────────────────────────────────────────────────────
         const OnboardingAdBanner(),
 
         SizedBox(height: 12.h),
-
-        // ── Country List ──────────────────────────────────────────────────
         Expanded(
-          child: ListView.separated(
+          child: ListView.builder(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
-            itemCount: controller.countries.length,
-            separatorBuilder: (_, __) => SizedBox(height: 12.h),
+            itemCount: totalCount,
             itemBuilder: (context, index) {
-              final country = controller.countries[index];
+              // ── Hybrid native ad slot ──────────────────────────────────
+              if (_isAdSlot(index)) {
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 12.h),
+                  child: const HybridNativeAdWidget(
+                    adKey: 'onboarding_player_country',
+                    smallHeight: 70,
+                    height: 130,
+                  ),
+                );
+              }
+
+              final country = controller.countries[_itemIndex(index)];
               final name = country['name'] as String;
               final emoji = country['emoji'] as String;
               final colors = country['colors'] as List<Color>;
 
-              return Obx(
-                () {
-                  final isSelected = controller.selectedCountry.value == name;
-                  return _CountryTile(
-                    name: name,
-                    emoji: emoji,
-                    flagColors: colors,
-                    isSelected: isSelected,
-                    onTap: () => controller.selectCountry(name),
-                  );
-                },
+              return Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: Obx(
+                  () {
+                    final isSelected = controller.selectedCountry.value == name;
+                    return _CountryTile(
+                      name: name,
+                      emoji: emoji,
+                      flagColors: colors,
+                      isSelected: isSelected,
+                      onTap: () => controller.selectCountry(name),
+                    );
+                  },
+                ),
               );
             },
           ),
         ),
-
         SizedBox(height: 8.h),
       ],
     );
   }
 }
-
-// ── Country Tile ─────────────────────────────────────────────────────────────
 
 class _CountryTile extends StatelessWidget {
   final String name;

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../ads/interstitial_ad_manager.dart';
 import '../../routes/app_routes.dart';
 import '../../services/remote_config_service.dart';
 
@@ -63,19 +64,22 @@ class CalculatorController extends GetxController {
     estimatedUsd.value = coins * 0.01;
   }
 
-  void onGpCalculatorTap() {
+  Future<void> onGpCalculatorTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     resetGp();
     Get.toNamed(AppRoutes.gpCalculator);
   }
 
-  void onCoinCalculatorTap() {
+  Future<void> onCoinCalculatorTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     resetCoinCalculator();
     Get.toNamed(AppRoutes.coinCalculator);
   }
 
-  void onConvertCoinsTap() {
+  Future<void> onConvertCoinsTap() async {
+    await InterstitialAdManager.instance.showAdIfAvailable();
     openRemoteUrl();
     resetConvertCoins();
     Get.toNamed(AppRoutes.convertCoins);
@@ -87,14 +91,15 @@ class CalculatorController extends GetxController {
   }
 
   Future<void> openRemoteUrl() async {
-    final url = RemoteConfigService().appUrl;
+    final url = RemoteConfigService.instance.appUrl;
 
     final uri = Uri.parse(url);
 
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    // if (await canLaunchUrl(uri)) {
+    //   await launchUrl(uri, mode: LaunchMode.externalApplication);
+    // }
   }
+
   @override
   void onClose() {
     totalMatchesController.dispose();

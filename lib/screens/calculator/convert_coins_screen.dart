@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/calculator/calculator_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
 import '../../utils/app_font_sizes.dart';
 import '../../utils/app_font_weights.dart';
-import '../../utils/app_texts.dart';
 import '../../widgets/common_text.dart';
-import '../../widgets/components/ad_banner_strip.dart';
 import '../../widgets/components/dark_screen_header.dart';
 import '../../widgets/components/gradient_border_card.dart';
-import '../../widgets/components/quiz_promo_card_horizontal.dart';
 import '../../widgets/components/spacing_widget.dart';
 
 class ConvertCoinsScreen extends GetView<CalculatorController> {
@@ -97,62 +97,77 @@ class ConvertCoinsScreen extends GetView<CalculatorController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(title: 'Convert Coins (USD)', isHeaderBar: true),
-              Spacing.height(AppDimensions.marginMedium),
-              _coinsIllustration(),
-              CommonText(
-                text:
-                    'Curious about how much your coins are worth? Instantly convert them into USD and get an estimated real-world value. All values shown are estimates for informational purposes only.',
-                fontSize: AppFontSizes.fontXMedium,
-                fontWeight: AppFontWeights.medium,
-                color: Colors.white70,
-                textAlign: TextAlign.center,
-                softWrap: true,
-                textHeight: 1.25,
-              ),
-              Spacing.height(14),
-              QuizPromoCardHorizontal(
-                title: AppTexts.quizForCoins,
-                description: AppTexts.quizForCoinsShort,
-                promoText: AppTexts.free2000Coins,
-                buttonText: AppTexts.clickNow,
-                onTap: controller.onQuizAdTap,
-              ),
-              Spacing.height(18),
-              _input(),
-              Spacing.height(14),
-              Obx(
-                () => CommonText(
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        // ── Bottom Hybrid Banner Ad (fixed) ────────────────────────────────
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HybridBannerAdWidget(),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: 'Convert Coins (USD)',
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                _coinsIllustration(),
+                CommonText(
                   text:
-                      'This is your estimated coins value ${controller.estimatedUsd.value.toStringAsFixed(2)} in dollars.',
-                  fontSize: AppFontSizes.fontLarge,
-                  fontWeight: AppFontWeights.semiBold,
-                  color: AppColors.whiteColor,
+                      'Curious about how much your coins are worth? Instantly convert them into USD and get an estimated real-world value. All values shown are estimates for informational purposes only.',
+                  fontSize: AppFontSizes.fontXMedium,
+                  fontWeight: AppFontWeights.medium,
+                  color: Colors.white70,
                   textAlign: TextAlign.center,
                   softWrap: true,
+                  textHeight: 1.25,
                 ),
-              ),
-              Spacing.height(18),
-              _gradientButton(text: 'Convert', onTap: controller.convertToUsd),
-              Spacing.height(18),
-              const AdBannerStrip(text: AppTexts.adBannerActivateCoin),
-              Spacing.height(AppDimensions.marginMedium),
-            ],
+                Spacing.height(14),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding',
+                  smallHeight: 130,
+                  height: 130,
+                ),
+                Spacing.height(18),
+                _input(),
+                Spacing.height(14),
+                Obx(
+                  () => CommonText(
+                    text:
+                        'This is your estimated coins value ${controller.estimatedUsd.value.toStringAsFixed(2)} in dollars.',
+                    fontSize: AppFontSizes.fontLarge,
+                    fontWeight: AppFontWeights.semiBold,
+                    color: AppColors.whiteColor,
+                    textAlign: TextAlign.center,
+                    softWrap: true,
+                  ),
+                ),
+                Spacing.height(18),
+                _gradientButton(
+                  text: 'Convert',
+                  onTap: controller.convertToUsd,
+                ),
+                Spacing.height(18),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding',
+                  smallHeight: 70,
+                  height: 130,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-

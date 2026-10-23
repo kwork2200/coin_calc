@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/settings/settings_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
@@ -10,7 +13,6 @@ import '../../utils/app_font_weights.dart';
 import '../../utils/app_texts.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/components/dark_screen_header.dart';
-import '../../widgets/components/quiz_promo_card_horizontal.dart';
 import '../../widgets/components/spacing_widget.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
@@ -18,46 +20,79 @@ class SettingsScreen extends GetView<SettingsController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(title: AppTexts.settings, isHeaderBar: true),
-              Spacing.height(AppDimensions.paddingXMedium),
-              _SettingsItem(
-                title: AppTexts.shareApp,
-                icon: Icons.send_rounded,
-                onTap: controller.onShareAppTap,
-              ),
-              Spacing.height(22),
-              _SettingsItem(
-                title: AppTexts.sendFeedback,
-                icon: Icons.thumb_up_alt_rounded,
-                onTap: controller.onSendFeedbackTap,
-              ),
-              Spacing.height(22),
-              _SettingsItem(
-                title: AppTexts.privacyPolicy,
-                icon: Icons.verified_user_rounded,
-                onTap: controller.onPrivacyPolicyTap,
-              ),
-              Spacing.height(AppDimensions.paddingXLarge),
-              QuizPromoCardHorizontal(
-                title: AppTexts.quizForCoins,
-                description: AppTexts.quizForCoinsShort,
-                promoText: AppTexts.free2000Coins,
-                buttonText: AppTexts.clickNow,
-                onTap: controller.onAdTap,
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-            ],
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        // ── Bottom Hybrid Banner Ad (fixed) ────────────────────────────────
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HybridBannerAdWidget(),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: AppTexts.settings,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.paddingXMedium),
+                _SettingsItem(
+                  title: AppTexts.shareApp,
+                  icon: Icons.send_rounded,
+                  onTap: controller.onShareAppTap,
+                ),
+                Spacing.height(22),
+                _SettingsItem(
+                  title: AppTexts.sendFeedback,
+                  icon: Icons.thumb_up_alt_rounded,
+                  onTap: controller.onSendFeedbackTap,
+                ),
+                Spacing.height(AppDimensions.paddingXLarge),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding',
+                  smallHeight: 100,
+                  height: 130,
+                ),
+                Spacing.height(22),
+                _SettingsItem(
+                  title: AppTexts.privacyPolicy,
+                  icon: Icons.verified_user_rounded,
+                  onTap: controller.onPrivacyPolicyTap,
+                ),
+                Spacing.height(22),
+                _SettingsItem(
+                  title: AppTexts.aboutUs,
+                  icon: Icons.info_outline_rounded,
+                  onTap: controller.onAboutUsTap,
+                ),
+                Spacing.height(AppDimensions.paddingXLarge),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding',
+                  smallHeight: 100,
+                  height: 130,
+                ),
+                Spacing.height(22),
+                _SettingsItem(
+                  title: AppTexts.contactUs,
+                  icon: Icons.headset_mic_rounded,
+                  onTap: controller.onContactUsTap,
+                ),
+                Spacing.height(22),
+                _SettingsItem(
+                  title: AppTexts.termsConditions,
+                  icon: Icons.description_rounded,
+                  onTap: controller.onTermsConditionsTap,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+              ],
+            ),
           ),
         ),
       ),

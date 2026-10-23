@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/beginner_guide/beginner_guide_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_dimensions.dart';
 import '../../utils/app_texts.dart';
-import '../../widgets/components/ad_banner_strip.dart';
 import '../../widgets/components/dark_screen_header.dart';
 import '../../widgets/components/home_list_tile_card.dart';
 import '../../widgets/components/home_menu_icons.dart';
@@ -17,8 +18,9 @@ class TutorialGuideTipsListScreen extends GetView<BeginnerGuideController> {
   @override
   Widget build(BuildContext context) {
     final guideTiles = <Widget>[];
-    for (var i = 0; i < controller.tutorialGuideItems.length; i++) {
-      final item = controller.tutorialGuideItems[i];
+    final items = controller.tutorialGuideItems;
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
       guideTiles.add(
         HomeListTileCard(
           title: item.title,
@@ -27,42 +29,50 @@ class TutorialGuideTipsListScreen extends GetView<BeginnerGuideController> {
         ),
       );
 
-      if (i == 2) {
-        guideTiles.addAll([
-          Spacing.height(15),
-          const AdBannerStrip(text: AppTexts.adBannerText),
-          Spacing.height(15),
-          const AdBannerStrip(text: AppTexts.adBannerActivatePlayer),
-          Spacing.height(15),
-          const AdBannerStrip(text: AppTexts.adBannerRedeemText),
-        ]);
+      final isLast = i == items.length - 1;
+
+      // ── Hybrid native ad after every 2 items ─────────────────────────
+      if (!isLast && (i + 1) % 2 == 0) {
+        guideTiles.add(Spacing.height(15));
+        guideTiles.add(
+          const HybridNativeAdWidget(
+            adKey: 'tutorial_guide_tips',
+            smallHeight: 70,
+            height: 130,
+          ),
+        );
       }
 
-      if (i != controller.tutorialGuideItems.length - 1) {
+      if (!isLast) {
         guideTiles.add(Spacing.height(15));
       }
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(title: AppTexts.tutorialGuide, isHeaderBar: true),
-              Spacing.height(AppDimensions.paddingXMedium),
-              ...guideTiles,
-              Spacing.height(AppDimensions.marginMedium),
-            ],
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: AppTexts.tutorialGuide,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.paddingXMedium),
+                ...guideTiles,
+                Spacing.height(AppDimensions.marginMedium),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-

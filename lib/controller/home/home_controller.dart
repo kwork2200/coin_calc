@@ -62,12 +62,12 @@ class HomeController extends GetxController {
   }
 
   Future<void> openRemoteUrl() async {
-    final url = RemoteConfigService().appUrl;
-
-    final uri = Uri.parse(url);
-
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+  //   final url = RemoteConfigService.instance.appUrl;
+  //
+  //   final uri = Uri.parse(url);
+  //
+  //   if (await canLaunchUrl(uri)) {
+  //     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  //   }
   }
 }

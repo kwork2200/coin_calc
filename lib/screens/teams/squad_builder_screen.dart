@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../ads/ad_on_back_wrapper.dart';
+import '../../ads/hybrid_banner_ad_widget.dart';
+import '../../ads/hybrid_native_ad_widget.dart';
 import '../../controller/teams/squad_builder_controller.dart';
 import '../../models/formation_model.dart';
 import '../../utils/app_colors.dart';
@@ -11,7 +14,6 @@ import '../../utils/app_font_weights.dart';
 import '../../utils/app_texts.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
-import '../../widgets/components/ad_banner_strip.dart';
 import '../../widgets/components/dark_screen_header.dart';
 import '../../widgets/components/gradient_border_card.dart';
 import '../../widgets/components/spacing_widget.dart';
@@ -23,54 +25,77 @@ class SquadBuilderScreen extends GetView<SquadBuilderController> {
   Widget build(BuildContext context) {
     final formation = controller.formation;
 
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const DarkScreenHeader(
-                title: AppTexts.squadBuilder,
-                isHeaderBar: true,
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              GradientBorderCard(
-                borderRadius: 18,
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-                child: TextField(
-                  controller: controller.teamNameController,
-                  style: TextStyle(
-                    color: AppColors.whiteColor,
-                    fontSize: AppFontSizes.fontMedium,
-                    fontWeight: AppFontWeights.medium,
+    return AdOnBackWrapper(
+      child: Scaffold(
+        backgroundColor: AppColors.scaffoldDark,
+        // ── Bottom Hybrid Banner Ad (fixed) ────────────────────────────────
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HybridBannerAdWidget(),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DarkScreenHeader(
+                  title: AppTexts.squadBuilder,
+                  isHeaderBar: true,
+                  onBack: () => handleBackWithAd(context),
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                GradientBorderCard(
+                  borderRadius: 18,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 10.h,
                   ),
-                  decoration: InputDecoration(
-                    hintText: AppTexts.enterTeamName,
-                    hintStyle: TextStyle(
-                      color: Colors.white38,
+                  child: TextField(
+                    controller: controller.teamNameController,
+                    style: TextStyle(
+                      color: AppColors.whiteColor,
                       fontSize: AppFontSizes.fontMedium,
                       fontWeight: AppFontWeights.medium,
                     ),
-                    border: InputBorder.none,
-                    isDense: true,
+                    decoration: InputDecoration(
+                      hintText: AppTexts.enterTeamName,
+                      hintStyle: TextStyle(
+                        color: Colors.white38,
+                        fontSize: AppFontSizes.fontMedium,
+                        fontWeight: AppFontWeights.medium,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                    ),
                   ),
                 ),
-              ),
-              Spacing.height(AppDimensions.marginMedium),
-              const AdBannerStrip(text: AppTexts.adBannerText),
-              Spacing.height(AppDimensions.marginMedium),
-              _PitchCard(formation: formation),
-              Spacing.height(AppDimensions.marginMedium),
-              const AdBannerStrip(text: AppTexts.adBannerActivateCoin),
-              Spacing.height(AppDimensions.marginMedium),
-              CommonButton(text: AppTexts.saveTeam, onPressed: () => controller.onSaveTap(), height: 48.h),
-              Spacing.height(AppDimensions.paddingXLarge40),
-            ],
+                Spacing.height(AppDimensions.marginMedium),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding',
+                  smallHeight: 70,
+                  height: 130,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                _PitchCard(formation: formation),
+                Spacing.height(AppDimensions.marginMedium),
+                HybridNativeAdWidget(
+                  adKey: 'onboarding',
+                  smallHeight: 70,
+                  height: 130,
+                ),
+                Spacing.height(AppDimensions.marginMedium),
+                CommonButton(
+                  text: AppTexts.saveTeam,
+                  onPressed: () => controller.onSaveTap(),
+                  height: 48.h,
+                ),
+                Spacing.height(AppDimensions.paddingXLarge40),
+              ],
+            ),
           ),
         ),
       ),
@@ -179,11 +204,7 @@ class _SpotWidget extends StatelessWidget {
                               );
                             },
                           )
-                        : Icon(
-                            Icons.person,
-                            color: Colors.white,
-                            size: 26.sp,
-                          ),
+                        : Icon(Icons.person, color: Colors.white, size: 26.sp),
                   ),
                 ),
                 if (hasPlayer)
